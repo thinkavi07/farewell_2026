@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Batch 2022–2026 · DR. MGR ERI</title>
+<meta name="description" content="A digital time capsule for the IT Department, Batch 2022–2026, DR. MGR Educational and Research Institute.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0a0a14;--navy:#1a1a2e;--gold:#e2b96f;--cream:#f5f0e8;--muted:#8b7355;
+  --glass:rgba(26,26,46,0.7);
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--cream);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;width:14px;height:14px;border:2px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .12s ease;mix-blend-mode:difference}
+body:hover #cursor{opacity:1}
+
+/* ── LOADING SCREEN ── */
+#loader{position:fixed;inset:0;background:var(--black);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease}
+#loader.hidden{opacity:0;pointer-events:none}
+.loader-initials{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8vw,6rem);color:var(--gold);letter-spacing:.3em;animation:loaderPulse 1.6s ease-in-out infinite alternate}
+.loader-sub{font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--muted);letter-spacing:.2em;margin-top:1rem;text-transform:uppercase}
+.loader-bar{width:200px;height:2px;background:rgba(226,185,111,.2);margin-top:2rem;border-radius:2px;overflow:hidden}
+.loader-fill{height:100%;background:var(--gold);width:0;animation:loaderBar 2s ease forwards}
+@keyframes loaderPulse{from{opacity:.4;text-shadow:none}to{opacity:1;text-shadow:0 0 40px rgba(226,185,111,.5)}}
+@keyframes loaderBar{to{width:100%}}
+
+/* ── FILM GRAIN ── */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:9990;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px;animation:grainShift .8s steps(2) infinite}
+@keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-2%,-1%)}50%{transform:translate(1%,2%)}75%{transform:translate(-1%,1%)}100%{transform:translate(2%,-2%)}}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;transition:background .4s,backdrop-filter .4s}
+nav.scrolled{background:rgba(10,10,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,185,111,.12)}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);letter-spacing:.08em}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:rgba(245,240,232,.7);text-decoration:none;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:none;background:none;border:none}
+.nav-toggle span{width:24px;height:2px;background:var(--cream);display:block;transition:.3s}
+@media(max-width:768px){.nav-links{display:none;position:fixed;inset:0;background:var(--black);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;font-size:1.2rem}.nav-links.open{display:flex}.nav-toggle{display:flex}}
+
+/* ── HERO ── */
+#hero{position:relative;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;cursor:default}
+.hero-slider{position:absolute;inset:0;z-index:0;width:100%;height:100%;}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity 1s ease;}
+.hero-slide.active{opacity:1;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(160deg,rgba(10,10,20,0.5) 0%,rgba(10,10,20,0.65) 40%,rgba(10,10,20,0.7) 60%,rgba(13,13,26,0.95) 100%);z-index:1;pointer-events:none}
+.hero-dots{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;gap:0.75rem;z-index:3;pointer-events:none}
+.hero-dot{width:8px;height:8px;border-radius:50%;border:2px solid var(--gold);transition:background 0.3s ease}
+.hero-dot.active{background:var(--gold);}
+.img-label{color:var(--muted);font-size:.75rem;letter-spacing:.15em;font-family:'DM Sans',sans-serif;opacity:.5}
+.hero-content{position:relative;z-index:2;padding:4rem 2rem;pointer-events:none;background:radial-gradient(ellipse at center, rgba(10,10,20,0.6) 0%, rgba(10,10,20,0.3) 40%, transparent 70%);border-radius:50%;width:100%;max-width:1000px;margin:0 auto;}
+.hero-dept{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.5vw,1.4rem);color:var(--gold);letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:fadeUp .8s .5s ease forwards;text-shadow:0 2px 4px rgba(0,0,0,1);}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,7vw,5.5rem);color:#ffffff;line-height:1.1;margin:.8rem 0;opacity:0;animation:fadeUp .8s .9s ease forwards;font-weight:700;text-shadow:0 4px 15px rgba(0,0,0,0.9), 0 0 25px rgba(226,185,111,0.2);}
+.hero-college{font-size:clamp(.85rem,2vw,1.1rem);color:rgba(245,240,232,1);letter-spacing:.15em;text-transform:uppercase;opacity:0;animation:fadeUp .8s 1.2s ease forwards;text-shadow:0 2px 4px rgba(0,0,0,1);}
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.2rem,2.5vw,1.8rem);color:#ffffff;margin-top:1.5rem;opacity:0;animation:fadeUp .8s 1.5s ease forwards;text-shadow:0 3px 10px rgba(0,0,0,1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+.scroll-arrow{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);animation:bounce 2s infinite;opacity:.6;cursor:none;z-index:3}
+.scroll-arrow svg{stroke:var(--gold)}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+
+/* ── PARTICLES ── */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.particle{position:absolute;border-radius:50%;background:var(--gold);opacity:0;animation:floatUp var(--dur,8s) var(--delay,0s) ease-in infinite}
+@keyframes floatUp{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:.6}90%{opacity:.1}100%{opacity:0;transform:translateY(-10vh) scale(1)}}
+
+/* ── SECTION COMMONS ── */
+section{padding:6rem 2rem}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-label{font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--cream);margin-bottom:1.5rem}
+.reveal{opacity:1;transform:translateY(0);transition:opacity .8s ease,transform .8s ease}
+.reveal.animate{opacity:0;transform:translateY(40px)}
+
+/* ── GOLD DIVIDER ── */
+.gold-line{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1.5rem 0}
+
+/* ── TIMELINE ── */
+#journey{background:var(--navy)}
+.timeline-wrap{padding-bottom:2rem}
+.timeline{display:flex;flex-wrap:wrap;justify-content:center;gap:3rem;padding:3rem 1rem;}
+.t-year{background:rgba(226,185,111,.05);border:1px solid rgba(226,185,111,.15);border-radius:12px;padding:2rem;width:100%;max-width:320px;flex-shrink:0;transition:border-color .3s}
+.t-year:hover{border-color:var(--gold)}
+.t-year-label{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--gold);opacity:.3;line-height:1}
+.t-year-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--cream);margin:.5rem 0}
+.t-year-desc{font-size:.85rem;color:rgba(245,240,232,.6);line-height:1.7}
+.t-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1.5rem}
+.img-slot{background:rgba(226,185,111,.04);border:1px dashed rgba(226,185,111,.25);border-radius:6px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--muted);letter-spacing:.08em;text-align:center;padding:.5rem}
+@media(max-width:768px){.timeline{flex-direction:column;}.t-year{width:100%;max-width:none;}}
+
+/* ── GALLERY ── */
+#gallery{background:var(--black)}
+.filter-btns{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:2.5rem}
+.filter-btn{background:transparent;border:1px solid rgba(226,185,111,.3);color:var(--muted);padding:.45rem 1.2rem;border-radius:50px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;cursor:none;transition:all .3s;font-family:'DM Sans',sans-serif}
+.filter-btn:hover,.filter-btn.active{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.masonry{columns:2 280px;gap:1rem}
+@media(max-width:480px){.masonry{columns:1}}
+.gallery-item{break-inside:avoid;margin-bottom:1rem;position:relative;overflow:hidden;border-radius:8px;cursor:none;border:1px solid transparent;transition:border-color .3s,transform .3s}
+.gallery-item:hover{border-color:rgba(226,185,111,.5);transform:scale(1.02)}
+.gallery-slot{background:rgba(226,185,111,.04);border:1px dashed rgba(226,185,111,.25);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted);letter-spacing:.1em;width:100%;border-radius:8px}
+.gallery-caption{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(10,10,20,.9));padding:1rem .75rem .75rem;font-size:.75rem;color:var(--cream);opacity:0;transition:opacity .3s;font-style:italic}
+.gallery-item:hover .gallery-caption{opacity:1}
+
+/* ── LIGHTBOX ── */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:5000;display:none;align-items:center;justify-content:center;padding:2rem}
+#lightbox.open{display:flex}
+#lightbox-img{max-width:90vw;max-height:85vh;border:1px solid rgba(226,185,111,.3);border-radius:8px}
+#lightbox-close{position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:var(--gold);font-size:2rem;cursor:none;line-height:1}
+
+/* Yearbook Removed */
+
+/* ── THE MEMORY BOARD ── */
+#wall{background:var(--black)}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-top:2rem;}
+.memory-card{background:rgba(226,185,111,.05);border:1px dashed rgba(226,185,111,.3);padding:1.5rem;border-radius:8px;font-family:'Caveat',cursive;font-size:1.2rem;color:var(--cream);transition:transform .3s,border .3s}
+.memory-card:hover{transform:rotate(-1deg) scale(1.02);border-style:solid}
+.memory-author{font-family:'DM Sans',sans-serif;font-size:.7rem;margin-top:1rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;text-align:right}
+
+/* ── HIGHLIGHTS ── */
+#highlights{background:var(--navy);overflow:hidden}
+.highlights-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;padding:2rem 0}
+@media(max-width:1024px){.highlights-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.highlights-grid{grid-template-columns:repeat(1,1fr)}}
+.hl-card{height:280px;border-radius:16px;background:rgba(226,185,111,.05);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:2rem;overflow:hidden;position:relative;cursor:none;border:1px solid transparent;transition:border-color .3s}
+.hl-card:hover{border-color:var(--gold)}
+.hl-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s ease;opacity:0.6;z-index:1;background:#1a1a2e}
+.hl-card:hover .hl-img{transform:scale(1.05)}
+.hl-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.9) 100%);z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem}
+.hl-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);line-height:1.2;margin:0}
+.hl-desc{font-size:.85rem;color:#fff;margin-top:.4rem}
+
+/* ── JOURNEY ACCORDION ── */
+.t-year{cursor:pointer}
+.t-header{display:flex;align-items:center;justify-content:space-between;}
+.t-expand-btn{font-size:.7rem;color:var(--gold);border:1px solid rgba(226,185,111,.35);padding:.3rem .8rem;border-radius:20px;letter-spacing:.08em;margin-top:.75rem;display:inline-block;transition:background .3s,color .3s}
+.t-year:hover .t-expand-btn,.t-year.open .t-expand-btn{background:var(--gold);color:var(--black)}
+.t-imgs{overflow:hidden;max-height:0;transition:max-height .5s ease,margin-top .4s ease;margin-top:0}
+.t-year.open .t-imgs{max-height:300px;margin-top:1.5rem}
+.t-expand-arrow{display:inline-block;transition:transform .4s;margin-left:.4rem}
+.t-year.open .t-expand-arrow{transform:rotate(180deg)}
+
+/* Music Memories Removed */
+
+/* ── NIGHT BEFORE ── */
+#nightbefore{background:var(--black);text-align:center;padding:8rem 2rem}
+.nb-heading{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.8rem,5vw,3.5rem);color:var(--cream);line-height:1.3;margin-bottom:2rem}
+.nb-counter{display:flex;gap:3rem;justify-content:center;margin:3rem 0;flex-wrap:wrap}
+.nb-unit{text-align:center}
+.nb-val{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,4rem);color:var(--gold);line-height:1}
+.nb-lbl{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:.4rem}
+.nb-imgs{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:700px;margin:3rem auto}
+.nb-parallax-quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.2rem,3vw,1.8rem);color:var(--muted);max-width:600px;margin:3rem auto 0;opacity:.8}
+
+/* ── LETTER ── */
+#letter{background:var(--navy);position:relative;overflow:hidden;text-align:center;padding:8rem 2rem}
+.letter-wrap{max-width:720px;margin:0 auto;position:relative;z-index:2}
+.letter-body{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2vw,1.2rem);line-height:1.9;color:rgba(245,240,232,.85);text-align:left}
+.letter-body p{margin-bottom:1.2rem}
+.letter-sign{font-family:'Caveat',cursive;font-size:1.5rem;color:var(--gold);margin-top:2rem;display:block}
+.falling-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fall-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold);animation:fall var(--fdur,6s) var(--fdelay,0s) linear infinite;opacity:0}
+@keyframes fall{0%{opacity:0;top:-5%;transform:translateX(0) rotate(0deg)}10%{opacity:.7}90%{opacity:.1}100%{opacity:0;top:105%;transform:translateX(var(--fdx,20px)) rotate(360deg)}}
+
+/* ── PLAYLIST ── */
+#playlist{background:var(--black);padding:6rem 2rem}
+.playlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:2rem}
+.playlist-card{background:rgba(226,185,111,.04);border:1px solid rgba(226,185,111,.15);border-radius:12px;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;transition:border-color .3s,background .3s}
+.playlist-card:hover{border-color:var(--gold);background:rgba(226,185,111,.08)}
+.pl-num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:rgba(226,185,111,.25);width:2rem;flex-shrink:0}
+.pl-info{flex:1}
+.pl-song{font-size:.95rem;color:var(--cream);font-weight:500}
+.pl-artist{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.pl-icon{font-size:1.2rem;opacity:.5}
+
+
+
+/* ── CUSTOM MUSIC PLAYER ── */
+#custom-music-player {
+  position:fixed; bottom:1.5rem; right:1.5rem; z-index:2000;
+  background:rgba(10, 10, 20, 0.7); backdrop-filter:blur(10px);
+  border:1px solid rgba(226,185,111,0.2); border-radius:12px;
+  display:flex; flex-direction:column; padding:12px; gap:10px;
+  width: 240px; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  transition:all 0.3s ease;
+}
+#custom-music-player:hover { border-color:var(--gold); transform: translateY(-3px); }
+.cmp-top { display:flex; align-items:center; gap:12px; }
+#cmp-play {
+  width:36px; height:36px; border-radius:50%; border:1px solid rgba(226,185,111,0.3); background:rgba(226,185,111,0.1); color:var(--gold);
+  display:flex; align-items:center; justify-content:center; cursor:default; outline:none; transition:all 0.3s;
+}
+#cmp-play:hover { background:rgba(226,185,111,0.2); transform:scale(1.1); }
+#cmp-play svg { width:16px; height:16px; }
+.cmp-info { display:flex; flex-direction:column; }
+.cmp-title { font-family:'DM Sans',sans-serif; font-size:0.85rem; color:#fff; font-weight:500; margin-bottom: 2px; }
+.cmp-artist { font-family:'DM Sans',sans-serif; font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; }
+.cmp-progress-container { width:100%; height:3px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden; position:relative; }
+#cmp-progress-bar { width:0%; height:100%; background:var(--gold); transition:width 0.1s linear; }
+@media(max-width:600px){
+  #custom-music-player { width:calc(100% - 3rem); bottom:1rem; right:1.5rem; }
+}
+
+/* ── FOOTER ── */
+footer{background:var(--black);border-top:1px solid rgba(226,185,111,.1);text-align:center;padding:2.5rem 2rem}
+.footer-text{font-size:.8rem;color:var(--muted);letter-spacing:.1em}
+.heart{display:inline-block;color:var(--gold);animation:heartbeat 1.2s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.3)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}}
+
+/* ── KONAMI / CONFETTI ── */
+#confetti-container{position:fixed;inset:0;pointer-events:none;z-index:9998;display:none}
+#confetti-container.active{display:block}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:1px;animation:confettiFall 3s ease-in forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0deg)}100%{opacity:0;transform:translate3d(var(--cx),120vh,0) rotate(720deg)}}
+#easter-msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--navy);border:2px solid var(--gold);border-radius:16px;padding:2rem 3rem;z-index:9997;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);display:none;animation:fadeUp .5s ease}
+
+/* IMG SLOT GENERIC */
+.img-slot-hero{background:rgba(226,185,111,.04);border:2px dashed rgba(226,185,111,.3);border-radius:6px;width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin-top:1.5rem}
+/* REAL IMAGE STYLES */
+
+.gallery-real-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px;aspect-ratio:4/3}
+.gallery-real-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px;aspect-ratio:4/3}
+.timeline-real-img{width:100%;height:100%;object-fit:cover;border-radius:6px;aspect-ratio:4/3}
+.nb-real-img{width:100%;height:100%;object-fit:cover;border-radius:6px;aspect-ratio:4/3}
+
+
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+
+<!-- FILM GRAIN -->
+<div class="grain"></div>
+
+<!-- KONAMI CONFETTI -->
+<div id="confetti-container"></div>
+<div id="easter-msg">🎓 You found the secret! Congratulations, legend!</div>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-initials">DR.MGR ERI</div>
+  <div class="loader-sub">IT Department · 2022 – 2026</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- CUSTOM MUSIC PLAYER -->
+<div id="custom-music-player">
+  <audio id="bg-audio" loop src="Maroon 5 - Memories (Official Video).mp3"></audio>
+  <div class="cmp-top">
+    <button id="cmp-play" aria-label="Play/Pause">
+      <svg id="cmp-icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="cmp-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+    <div class="cmp-info">
+      <span class="cmp-title">Memories</span>
+      <span class="cmp-artist">Maroon 5</span>
+    </div>
+  </div>
+  <div class="cmp-progress-container">
+    <div id="cmp-progress-bar"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-brand">IT · 2022–2026</div>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#wall">Memory Board</a></li>
+    <li><a href="#highlights">Best Of Us</a></li>
+    <li><a href="#letter">Letter</a></li>
+  </ul>
+</nav>
+
+<!-- ① HERO -->
+<section id="hero">
+  <div class="hero-slider" id="hero-slider">
+    <img class="hero-slide active" src="mgr farewell/1.JPG" alt="IT Batch 2022-2026 Slide 1">
+    <img class="hero-slide" src="mgr farewell/2.JPG" alt="IT Batch 2022-2026 Slide 2">
+    <img class="hero-slide" src="mgr farewell/3.JPG" alt="IT Batch 2022-2026 Slide 3">
+  </div>
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles-hero"></div>
+  <div class="hero-content">
+    <p class="hero-dept">IT Department · 2022 – 2026</p>
+    <h1 class="hero-title">DR. MGR Educational<br>&amp; Research Institute</h1>
+    <p class="hero-college">DR. MGR ERI · Chennai</p>
+    <p class="hero-tagline">"Four years. One family. A lifetime of memories."</p>
+  </div>
+  <div class="scroll-arrow">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14m0 0l-6-6m6 6l6-6"/>
+    </svg>
+  </div>
+  <div class="hero-dots" id="hero-dots">
+    <div class="hero-dot active"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+  </div>
+</section>
+
+
+
+<!-- ② JOURNEY -->
+<section id="journey">
+  <div class="section-inner reveal">
+    <p class="section-label">The Journey</p>
+    <h2 class="section-title">Four Years, One Story</h2>
+    <div class="gold-line"></div>
+    <p style="font-size:.9rem;color:var(--muted)">Click any year to relive the memories.</p>
+  </div>
+  <div class="timeline-wrap">
+    <div class="timeline">
+
+      <div class="t-year reveal" onclick="toggleYear(this)">
+        <div class="t-year-label">01</div>
+        <h3 class="t-year-title">2022–23 · The Beginning</h3>
+        <p class="t-year-desc">Nervous smiles, new faces, empty classrooms waiting to be filled with laughter. The first handshakes, the first roll calls, the first time we realized this was actually happening.</p>
+        <div class="t-expand-btn">▼ View Memories<span class="t-expand-arrow">▼</span></div>
+        <div class="t-imgs">
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20250728-WA0012.jpg" alt="Year 1 · Memory 01"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20250812-WA0042.jpg" alt="Year 1 · Memory 02"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG20240918162718.jpg" alt="Year 1 · Memory 03"></div>
+        </div>
+      </div>
+
+      <div class="t-year reveal" onclick="toggleYear(this)">
+        <div class="t-year-label">02</div>
+        <h3 class="t-year-title">2023–24 · Finding Our Tribe</h3>
+        <p class="t-year-desc">Late-night projects, inside jokes born at midnight, the friendships that quietly became family. We stopped being classmates and started being us.</p>
+        <div class="t-expand-btn">▼ View Memories<span class="t-expand-arrow">▼</span></div>
+        <div class="t-imgs">
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20250916-WA0134.jpg" alt="Year 2 · Memory 01"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20250917-WA0002.jpg" alt="Year 2 · Memory 02"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20250917-WA0003(1).jpg" alt="Year 2 · Memory 03"></div>
+        </div>
+      </div>
+
+      <div class="t-year reveal" onclick="toggleYear(this)">
+        <div class="t-year-label">03</div>
+        <h3 class="t-year-title">2024–25 · Hitting Our Stride</h3>
+        <p class="t-year-desc">Symposiums, seminars, internships — the moments we realized we were actually good at this. Confidence crept in where confusion used to live.</p>
+        <div class="t-expand-btn">▼ View Memories<span class="t-expand-arrow">▼</span></div>
+        <div class="t-imgs">
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20260110-WA0168.jpg" alt="Year 3 · Memory 01"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20260110-WA0172.jpg" alt="Year 3 · Memory 02"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20260129-WA0163.jpg" alt="Year 3 · Memory 03"></div>
+        </div>
+      </div>
+
+      <div class="t-year reveal" onclick="toggleYear(this)">
+        <div class="t-year-label">04</div>
+        <h3 class="t-year-title">2025–26 · The Final Chapter</h3>
+        <p class="t-year-desc">Every last became a first-time: last lab, last exam, last chai at the canteen. We held on tighter, knowing time had stopped listening.</p>
+        <div class="t-expand-btn">▼ View Memories<span class="t-expand-arrow">▼</span></div>
+        <div class="t-imgs">
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20260311-WA0187.jpg" alt="Year 4 · Memory 01"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG-20260402-WA0115.jpg" alt="Year 4 · Memory 02"></div>
+          <div class="img-slot" style="padding:0;overflow:hidden"><img class="timeline-real-img" src="mgr farewell/IMG_20260402_223713.jpg" alt="Year 4 · Memory 03"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ③ GALLERY -->
+<section id="gallery">
+  <div class="section-inner reveal">
+    <p class="section-label">Media Vault</p>
+    <h2 class="section-title">Every Frame, A Memory</h2>
+    <div class="gold-line"></div>
+    <div class="filter-btns">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="year1">Year 1</button>
+      <button class="filter-btn" data-filter="year2">Year 2</button>
+      <button class="filter-btn" data-filter="year3">Year 3</button>
+      <button class="filter-btn" data-filter="year4">Year 4</button>
+      <button class="filter-btn" data-filter="events">Events</button>
+      <button class="filter-btn" data-filter="trips">Trips</button>
+    </div>
+    <div class="masonry" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- YEARBOOK REMOVED -->
+
+<!-- ⑤ THE WALL -->
+<section id="wall">
+  <div class="section-inner">
+    <p class="section-label">Digital Signatures</p>
+    <h2 class="section-title">The Memory Board</h2>
+    <div class="gold-line"></div>
+    <div class="wall-grid" id="wall-grid"></div>
+  </div>
+</section>
+
+<!-- ⑥ HIGHLIGHTS -->
+<section id="highlights">
+  <div class="section-inner reveal">
+    <p class="section-label">Highlights Reel</p>
+    <h2 class="section-title">The Best Of Us</h2>
+    <div class="gold-line"></div>
+  </div>
+  <div class="highlights-grid" id="highlights-scroll"></div>
+</section>
+
+<!-- ⑦ NIGHT BEFORE -->
+<section id="nightbefore">
+  <div class="section-inner">
+    <p class="section-label reveal">Night Before</p>
+    <h2 class="nb-heading reveal">"And just like that —<br>it was the last time."</h2>
+    <div class="nb-counter reveal" id="day-counter">
+      <div class="nb-unit"><div class="nb-val" id="cnt-days">—</div><div class="nb-lbl">Days</div></div>
+      <div class="nb-unit"><div class="nb-val" id="cnt-months">—</div><div class="nb-lbl">Months</div></div>
+      <div class="nb-unit"><div class="nb-val" id="cnt-years">—</div><div class="nb-lbl">Years</div></div>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:2rem">Since we first walked through those doors · July 2022</p>
+    <div class="nb-imgs reveal">
+      <div class="img-slot" style="padding:0;overflow:hidden"><img class="nb-real-img" src="mgr farewell/IMG_20260402_223728.jpg" alt="Last Day"></div>
+      <div class="img-slot" style="padding:0;overflow:hidden"><img class="nb-real-img" src="mgr farewell/IMG_20260329_235252_150.jpg" alt="Last Day"></div>
+    </div>
+    <p class="nb-parallax-quote reveal">"College doesn't end. It just moves inside you."</p>
+  </div>
+</section>
+
+<!-- ⑧ LETTER -->
+<section id="letter">
+  <div class="falling-particles" id="falling-particles"></div>
+  <div class="letter-wrap">
+    <p class="section-label reveal">A Letter</p>
+    <h2 class="section-title reveal">To Us</h2>
+    <div class="gold-line reveal" style="margin:1.5rem auto"></div>
+    <div class="letter-body reveal">
+      <p>Dear IT Batch 2022–2026,</p>
+      <p>Do you remember the first day? The way the corridors felt too big, the faces too many — and somewhere in that beautiful chaos, you found each other. You didn't know then that those awkward introductions would become the best conversations of your life.</p>
+      <p>You stayed up past midnight — not just debugging code, but debugging yourselves. You grew in lab rooms and lecture halls, in canteen corners and on staircases between classes. You learned things no syllabus covered: how to hold a friend together when they were falling apart, how to celebrate small wins like they were the biggest things in the world, because they were.</p>
+      <p>You failed sometimes. You doubted yourselves more than once. But you always showed up — for deadlines and for each other. That is the rarest kind of loyalty.</p>
+      <p>The late submissions, the last-bench laughter, the WhatsApp groups at 2 AM — these weren't distractions. They were the education no textbook dared to teach.</p>
+      <p>As you leave these walls, carry not just your degree but the warmth of every shared memory. The friendships you forged here were not accidents — they were the whole point.</p>
+      <p>Go out there and be extraordinary. You already are.</p>
+      <span class="letter-sign">With love, always —<br>IT Department, DR. MGR ERI · 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC MEMORIES REMOVED -->
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-text">Made with <span class="heart">♥</span> for the IT Batch of 2022–2026 · DR. MGR Educational and Research Institute</p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <button id="lightbox-close" aria-label="Close Lightbox">✕</button>
+  <img id="lightbox-img" src="" alt="Zoomed view">
+</div>
+
+<script>
+// ── CURSOR ──
+const cursor=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px'});
+
+// ── LOADER ──
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('hidden')},2400)});
+
+// ── NAV SCROLL ──
+const nav=document.getElementById('main-nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60)});
+
+// ── NAV MOBILE TOGGLE ──
+document.getElementById('nav-toggle').addEventListener('click',()=>{
+  document.getElementById('nav-links').classList.toggle('open');
+});
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav-links').classList.remove('open')));
+
+// ── HERO SLIDER LOGIC ──
+const heroSec = document.getElementById('hero');
+if(heroSec){
+  const hSlides = heroSec.querySelectorAll('.hero-slide');
+  const hDots = heroSec.querySelectorAll('.hero-dot');
+  let hi = 0; let heroInt;
+  
+  function setHeroSlide(idx) {
+    if(idx===hi)return;
+    if(hSlides[hi]) hSlides[hi].classList.remove('active');
+    if(hDots[hi]) hDots[hi].classList.remove('active');
+    hi = idx;
+    if(hSlides[hi]) hSlides[hi].classList.add('active');
+    if(hDots[hi]) hDots[hi].classList.add('active');
+  }
+  
+  function startHeroTimer(){
+    clearInterval(heroInt);
+    heroInt = setInterval(()=>{setHeroSlide((hi+1)%hSlides.length)}, 4000);
+  }
+  startHeroTimer();
+  
+  heroSec.addEventListener('click', (e) => {
+    const w = heroSec.getBoundingClientRect().width;
+    clearInterval(heroInt);
+    if(e.clientX < w / 2) {
+      setHeroSlide(hi === 0 ? hSlides.length - 1 : hi - 1);
+    } else {
+      setHeroSlide((hi + 1) % hSlides.length);
+    }
+    startHeroTimer();
+  });
+  
+  let tx = 0;
+  heroSec.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].screenX; }, {passive:true});
+  heroSec.addEventListener('touchend', (e) => {
+    let fx = e.changedTouches[0].screenX;
+    if (Math.abs(fx - tx) > 30) {
+      clearInterval(heroInt);
+      if (fx < tx) setHeroSlide((hi+1)%hSlides.length);
+      else setHeroSlide(hi===0 ? hSlides.length-1 : hi-1);
+      startHeroTimer();
+    }
+  });
+}
+
+// ── PARTICLES ──
+(function(){const p=document.getElementById('particles-hero');for(let i=0;i<25;i++){const d=document.createElement('div');d.className='particle';const s=2+Math.random()*5;d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;--dur:${6+Math.random()*8}s;--delay:${Math.random()*8}s`;p.appendChild(d)}})();
+
+// ── GALLERY BUILD ──
+const galleryData=[
+  {src:'mgr farewell/IMG-20250702-WA0009.jpg',f:'trips',cap:'We went for a trip. We came back as family.'},
+  {src:'mgr farewell/IMG-20250728-WA0012.jpg',f:'trips',cap:'Banana leaves on the ground, sky above, and everyone you love beside you.'},
+  {src:'mgr farewell/IMG-20250812-WA0042.jpg',f:'year1',cap:'Somewhere between the journey and the destination, we found each other.'},
+  {src:'mgr farewell/IMG-20250916-WA0134.jpg',f:'year2',cap:'The day we realized we were actually living the good old days.'},
+  {src:'mgr farewell/IMG-20250917-WA0002.jpg',f:'year2',cap:'We took a hundred photos that day. This one we keep coming back to.'},
+  {src:'mgr farewell/IMG-20250917-WA0003(1).jpg',f:'year2',cap:'This was taken between two important things.'},
+  {src:'mgr farewell/IMG-20250918-WA0016.jpg',f:'year2',cap:'Back then we didn\'t know this would be the one we zoom into years later.'},
+  {src:'mgr farewell/IMG20240918162718.jpg',f:'year1',cap:'The canteen had bad coffee and great company. We never complained about the coffee.'},
+  {src:'mgr farewell/IMG-20260110-WA0168.jpg',f:'year3',cap:'Seven people. One brain. Zero sleep.'},
+  {src:'mgr farewell/IMG-20260110-WA0172.jpg',f:'year3',cap:'Us. Always us.'},
+  {src:'mgr farewell/IMG-20260110-WA0200.jpg',f:'year3',cap:'Look at this photo long enough and you\'ll hear the conversation.'},
+  {src:'mgr farewell/IMG-20260110-WA0208.jpg',f:'year3',cap:'There are people in this photo who know things about you that you haven\'t told yourself yet.'},
+  {src:'mgr farewell/IMG-20260120-WA0003.jpg',f:'year4',cap:'End of an era. Beginning of everything.'},
+  {src:'mgr farewell/IMG-20260120-WA0015.jpg',f:'year4',cap:'The last photo is always the one no one planned.'},
+  {src:'mgr farewell/IMG-20260129-WA0163.jpg',f:'year3',cap:'Same people. Different semester. Same chaos.'},
+  {src:'mgr farewell/IMG-20260214-WA0049.jpg',f:'events',cap:'Nobody said \'pose.\' That\'s why this is the best one.'},
+  {src:'mgr farewell/IMG-20260224-WA0018.jpg',f:'year4',cap:'No one told us to stand this close. We just always did.'},
+  {src:'mgr farewell/IMG-20260310-WA0022.jpg',f:'year4',cap:'The squad that survived four years — and still likes each other.'},
+  {src:'mgr farewell/IMG-20260311-WA0182.jpg',f:'events',cap:'Formally dressed for once. The professors were shocked.'},
+  {src:'mgr farewell/IMG-20260311-WA0187.jpg',f:'events',cap:'Dressed up. Showed up. Never giving this up.'},
+  {src:'mgr farewell/IMG-20260402-WA0115.jpg',f:'trips',cap:'Luggage packed, hearts unprepared.'},
+  {src:'mgr farewell/IMG_6186.HEIC.jpg',f:'trips',cap:'Left as classmates. Returned as brothers.'},
+  {src:'mgr farewell/IMG_20260329_235252_150.jpg',f:'year4',cap:'Four years ago we walked in. Today we walk out — completely different people.'},
+  {src:'mgr farewell/IMG_20260402_223713.jpg',f:'year4',cap:'We didn\'t say goodbye properly. Maybe that was intentional.'},
+  {src:'mgr farewell/IMG_20260402_223728.jpg',f:'year4',cap:'Last roll call. Longest silence.'},
+  {src:'mgr farewell/Picsart_24-03-16_20-14-06-200.png',f:'year2',cap:'This photo was taken after 3 failed attempts. Worth it.'},
+  {src:'mgr farewell/IMG_2556.DNG.jpg',f:'year3',cap:'Somewhere between the first semester and the last, we stopped being classmates.'},
+  {src:'mgr farewell/IMG_5955.JPG',f:'trips',cap:'The trip that wasn\'t supposed to happen turned out to be the one we talk about most.'},
+  {src:'mgr farewell/IMG_8511.JPG',f:'events',cap:'That morning felt ordinary. By evening, we understood it never was.'},
+  {src:'mgr farewell/3517558f-7280-4095-ba0d-a953441963bd.jpg',f:'events',cap:'Some moments don\'t need a caption. This is one of them.'},
+  // ── Farewell Day – March 29, 2026 (WhatsApp shared moments) ──
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.28.34 AM.jpeg',f:'year4',cap:'Last morning. Same people. Different feeling.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.58.50 AM.jpeg',f:'year4',cap:'We promised to stay in touch. This time, we mean it.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.51.57 AM (1).jpeg',f:'events',cap:'The farewell that hit different because we knew it was real.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.52.01 AM.jpeg',f:'year4',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.52.22 AM.jpeg',f:'year4',cap:'We said we wouldn\'t cry. We lied.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.57.18 AM (1).jpeg',f:'events',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.57.21 AM.jpeg',f:'events',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 9.58.18 AM.jpeg',f:'year4',cap:'One last look at the place that changed everything.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.03.25 AM.jpeg',f:'year4',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.43.25 AM.jpeg',f:'events',cap:'Dressed for a goodbye we weren\'t ready for.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.45.24 AM.jpeg',f:'events',cap:'This hallway heard every plan, every dream, every breakdown.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.45.52 AM.jpeg',f:'year4',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.47.48 AM.jpeg',f:'events',cap:'Found them as strangers. Leaving them as forever.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.47.55 AM.jpeg',f:'year4',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.50.50 AM.jpeg',f:'events',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.51.17 AM.jpeg',f:'events',cap:'The ones who believed in us before we believed in ourselves.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.54.26 AM.jpeg',f:'year4',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.56.41 AM.jpeg',f:'events',cap:'Four years of doubt — one moment of proof.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.58.01 AM.jpeg',f:'events',cap:''},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 10.58.16 AM.jpeg',f:'year4',cap:''},
+  {src:'mgr farewell/IMG_6006.HEIC.jpg',f:'year2',cap:'The afternoon the library felt like home.'},
+  {src:'mgr farewell/IMG_7610.HEIC.jpg',f:'trips',cap:'Mountains in the distance, friends in the frame.'},
+  {src:'mgr farewell/IMG_1031.HEIC.jpg',f:'events',cap:'Caught in the moment. Pure joy.'},
+  {src:'mgr farewell/WhatsApp Image 2026-03-29 at 11.20.52 AM.jpeg',f:'year4',cap:'One last signature. One last smile.'},
+];
+const grid=document.getElementById('gallery-grid');
+galleryData.forEach((g,idx)=>{
+  const item=document.createElement('div');
+  item.className='gallery-item';item.dataset.filter=g.f;
+  if(g.src){
+    const img=document.createElement('img');
+    img.className='gallery-real-img';img.src=g.src;img.alt='Memory '+(idx+1);
+    img.loading='lazy';
+    item.appendChild(img);
+    item.addEventListener('click',()=>openLightbox(g.src,g.cap));
+  } else {
+    const slot=document.createElement('div');slot.className='gallery-slot';
+    slot.textContent=`[ IMAGE_GALLERY_${String(idx+1).padStart(2,'0')} ]`;item.appendChild(slot);
+    item.addEventListener('click',()=>openLightbox('',`IMAGE_GALLERY_${String(idx+1).padStart(2,'0')}`));
+  }
+  if(g.cap){const cap=document.createElement('div');cap.className='gallery-caption';cap.textContent=g.cap;item.appendChild(cap);}
+  grid.appendChild(item);
+});
+
+// ── GALLERY FILTER ──
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.gallery-item').forEach(item=>{
+      item.style.display=(f==='all'||item.dataset.filter===f)?'block':'none';
+    });
+  });
+});
+
+// ── LIGHTBOX ──
+const lb=document.getElementById('lightbox');
+function openLightbox(src,cap){
+  const capHtml=cap?`<p style="margin-top:1rem;font-family:'Cormorant Garamond',serif;font-style:italic;color:#e2b96f;font-size:.95rem;text-align:center;max-width:500px">${cap}</p>`:'';
+  if(src){
+    lb.innerHTML=`<button id="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('open')" style="position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:#e2b96f;font-size:2rem;cursor:pointer;line-height:1">✕</button><div style="display:flex;flex-direction:column;align-items:center"><img src="${src}" style="max-width:90vw;max-height:75vh;border:1px solid rgba(226,185,111,.3);border-radius:8px;object-fit:contain" alt="">${capHtml}</div>`;
+  } else {
+    lb.innerHTML=`<button onclick="document.getElementById('lightbox').classList.remove('open')" style="position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:#e2b96f;font-size:2rem;cursor:pointer">✕</button><div style="background:rgba(226,185,111,.05);border:2px dashed rgba(226,185,111,.3);width:min(500px,80vw);height:min(375px,60vh);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#8b7355;border-radius:8px">${cap}</div>`;
+  }
+  lb.classList.add('open');
+}
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('open')});
+
+// ── YEARBOOK BUILD (REMOVED) ──
+
+// ── WALL BUILD ──
+const wallData=[
+  {q:'"Is this going to come in the exam?" Every class, every subject.',a:'The Backbenchers'},
+  {q:'Four years of engineering and all I learned was how to study one night before the exam.',a:'Anonymous'},
+  {q:'I\'m going to miss complaining about the canteen food with you all.',a:'A Friend'},
+  {q:'From awkward freshers to tired seniors, what a ride it was.',a:'Batch 2026'},
+  {q:'To the late night assignments and early morning proxy attendance. Adios.',a:'Legend'},
+  {q:'I don\'t know half of you half as well as I should like, but I will miss you all.',a:'Quiet Observer'}
+];
+const wg=document.getElementById('wall-grid');
+if(wg){
+  wallData.forEach(w=>{
+    wg.innerHTML+=`<div class="memory-card">"${w.q}"<div class="memory-author">— ${w.a}</div></div>`;
+  });
+}
+
+// ── HIGHLIGHTS BUILD ──
+const hlData=[
+  {title:'Best Trip',desc:'"The roads we took together always led us back to each other."',img:'mgr farewell/IMG_5955.jpg'},
+  {title:'Craziest Night',desc:'"We promised to sleep early. We all know how that ended."',img:'mgr farewell/IMG_6824.HEIC.jpg'},
+  {title:'Biggest Achievement',desc:'"Every result was a reminder — we were always capable."',img:'mgr farewell/IMG_8717.HEIC.jpg'},
+  {title:'Most Emotional Moment',desc:'"The day we finally realized — this was almost over."',img:'mgr farewell/WhatsApp Image 2026-03-29 at 9.52.22 AM.jpeg'},
+  {title:'The Professors',desc:'"They taught the subject. They shaped the person."',img:'mgr farewell/WhatsApp Image 2026-03-29 at 10.51.17 AM.jpeg'},
+  {title:'Fests & Events',desc:'"We weren\'t just IT students — we were performers, dreamers."',img:'mgr farewell/IMG-20260311-WA0182.jpg'},
+  {title:'Canteen Chronicles',desc:'"Our real classroom was that table by the window."',img:'mgr farewell/IMG20240918162718.jpg'},
+  {title:'Last Day',desc:'"Nobody was ready. Nobody ever is."',img:'mgr farewell/IMG_20260402_223728.jpg'}
+];
+const hlScroll=document.getElementById('highlights-scroll');
+if(hlScroll){
+  hlData.forEach((h, i)=>{
+    hlScroll.innerHTML+=`<div class="hl-card reveal">
+      <img src="${h.img}" class="hl-img" alt="${h.title}">
+      <div class="hl-overlay">
+        <h3 class="hl-title">${h.title}</h3>
+        <p class="hl-desc">${h.desc}</p>
+      </div>
+    </div>`;
+  });
+}
+
+
+
+
+
+// ── MOBILE NAV ──
+const ntb = document.getElementById('nav-toggle');
+const nlk = document.getElementById('nav-links');
+if(ntb && nlk){
+  ntb.addEventListener('click', ()=>nlk.classList.toggle('open'));
+  nlk.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>nlk.classList.remove('open')));
+}
+
+// ── DAY COUNTER ──
+(function(){
+  const start=new Date('2022-07-01');const now=new Date('2026-04-02');
+  const diff=Math.floor((now-start)/(1000*60*60*24));
+  document.getElementById('cnt-days').textContent=diff.toLocaleString();
+  document.getElementById('cnt-months').textContent=Math.floor(diff/30);
+  document.getElementById('cnt-years').textContent='3+';
+})();
+
+// ── FALLING PARTICLES (LETTER) ──
+(function(){
+  const fp=document.getElementById('falling-particles');
+  for(let i=0;i<30;i++){const d=document.createElement('div');d.className='fall-dot';d.style.cssText=`left:${Math.random()*100}%;--fdur:${5+Math.random()*8}s;--fdelay:${Math.random()*8}s;--fdx:${(Math.random()-.5)*80}px`;fp.appendChild(d)}
+})();
+
+
+// ── JOURNEY ACCORDION ──
+function toggleYear(el){el.classList.toggle('open');}
+
+// ── CUSTOM MUSIC PLAYER SCRIPT ──
+const cmpPlayBtn = document.getElementById('cmp-play');
+const cmpAudio = document.getElementById('bg-audio');
+const cmpIconPlay = document.getElementById('cmp-icon-play');
+const cmpIconPause = document.getElementById('cmp-icon-pause');
+const cmpProgressBar = document.getElementById('cmp-progress-bar');
+
+if(cmpPlayBtn && cmpAudio){
+  cmpPlayBtn.addEventListener('click', ()=>{
+    if(cmpAudio.paused){
+      cmpAudio.play().then(()=>{
+        cmpIconPlay.style.display='none';
+        cmpIconPause.style.display='block';
+      }).catch(e=>console.log('Audio playback prevented',e));
+    } else {
+      cmpAudio.pause();
+      cmpIconPlay.style.display='block';
+      cmpIconPause.style.display='none';
+    }
+  });
+  
+  cmpAudio.addEventListener('timeupdate', ()=>{
+    const progress = (cmpAudio.currentTime / cmpAudio.duration) * 100;
+    if(cmpProgressBar) cmpProgressBar.style.width = progress + '%';
+  });
+}
+
+// ── KONAMI CODE ──
+const konamiSeq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let ki=0;
+document.addEventListener('keydown',e=>{
+  if(e.key===konamiSeq[ki])ki++;else ki=0;
+  if(ki===konamiSeq.length){ki=0;fireConfetti()}
+});
+function fireConfetti(){
+  const cc=document.getElementById('confetti-container');cc.classList.add('active');
+  const em=document.getElementById('easter-msg');em.style.display='block';
+  setTimeout(()=>{em.style.display='none'},4000);
+  const colors=['#e2b96f','#f5f0e8','#8b7355','#ffd700','#fff8dc'];
+  for(let i=0;i<120;i++){
+    const d=document.createElement('div');d.className='confetti-piece';
+    d.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};transform:rotate(${Math.random()*360}deg);--cx:${(Math.random()-.5)*300}px;animation-delay:${Math.random()*.5}s;animation-duration:${2+Math.random()*2}s`;
+    cc.appendChild(d);
+  }
+  setTimeout(()=>{cc.classList.remove('active');cc.innerHTML=''},5000);
+}
+// ── SCROLL REVEAL BYPASSED ──
+// Ensure all elements are visible immediately 
+document.querySelectorAll('.reveal').forEach(el => {
+  el.classList.remove('animate');
+});
+</script>
+</body>
+</html>
